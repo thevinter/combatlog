@@ -57,7 +57,16 @@ url="https://nodejs.org/dist/${NODE_VERSION}/${NODE_ARCHIVE}"
 echo "downloading $url"
 curl -fsSL -o "$tmp/$NODE_ARCHIVE" "$url"
 if [[ "$NODE_ARCHIVE" == *.zip ]]; then
-  unzip -q "$tmp/$NODE_ARCHIVE" -d "$tmp"
+  # unzip is missing on some runner images (seen on windows-latest); 7z or
+  # PowerShell work instead.
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -q "$tmp/$NODE_ARCHIVE" -d "$tmp"
+  elif command -v 7z >/dev/null 2>&1; then
+    7z x -y -bd -o"$(cygpath -w "$tmp")" "$(cygpath -w "$tmp/$NODE_ARCHIVE")" >/dev/null
+  else
+    powershell.exe -NoProfile -Command \
+      "Expand-Archive -Force -LiteralPath '$(cygpath -w "$tmp/$NODE_ARCHIVE")' -DestinationPath '$(cygpath -w "$tmp")'"
+  fi
 else
   tar -xJf "$tmp/$NODE_ARCHIVE" -C "$tmp"
 fi
