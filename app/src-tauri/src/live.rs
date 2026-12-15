@@ -178,7 +178,7 @@ async fn run_live_session(
             bundle.parser_version,
         )
         .await?;
-    let url = format!("https://www.warcraftlogs.com/reports/{code}");
+    let url = session.report_url(&code);
     let _ = app.emit("live:started", json!({"code": code, "url": url}));
     progress.emit("waiting", format!("Live report created: {code}"));
     *report = Some((code.clone(), url));

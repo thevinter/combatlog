@@ -33,6 +33,12 @@ pub struct Game {
 /// Known RPGLogs sites. The first entry is the default fallback.
 pub const GAMES: &[Game] = &[
     Game { id: "warcraft", base_url: "https://www.warcraftlogs.com", parser_slug: "warcraft" },
+    Game { id: "classic",  base_url: "https://classic.warcraftlogs.com", parser_slug: "warcraft" },
+    Game { id: "fresh",    base_url: "https://fresh.warcraftlogs.com", parser_slug: "warcraft" },
+    Game { id: "sod",      base_url: "https://sod.warcraftlogs.com", parser_slug: "warcraft" },
+    Game { id: "vanilla",  base_url: "https://vanilla.warcraftlogs.com", parser_slug: "warcraft" },
+    Game { id: "titan",    base_url: "https://titan.warcraftlogs.com", parser_slug: "warcraft" },
+    Game { id: "forever",  base_url: "https://forever.warcraftlogs.com", parser_slug: "warcraft" },
     Game { id: "ff",       base_url: "https://www.fflogs.com",       parser_slug: "ff" },
     Game { id: "eso",      base_url: "https://www.esologs.com",      parser_slug: "eso" },
     Game { id: "swtor",    base_url: "https://www.swtorlogs.com",    parser_slug: "swtor" },

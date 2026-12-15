@@ -247,6 +247,23 @@
       .game-picker-menu li[aria-selected="true"] {
         color: var(--accent);
       }
+      /* Group entry (e.g. WARCRAFT): clicking it swaps the menu's entries for
+         the group's sites. The back entry returns to the game list. */
+      .game-picker-menu li.has-sub {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .game-picker-menu .sub-caret {
+        opacity: 0.8;
+      }
+      .game-picker-menu li.menu-back {
+        color: var(--text-dim);
+        opacity: 0.7;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 3px;
+      }
 
       .theme-toggle {
         position: fixed;
@@ -733,6 +750,95 @@
         line-height: 1.5;
         animation: fadeScale 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
+      /* ---- Update notice (desktop app only) ---- */
+      .app-meta {
+        position: fixed;
+        top: 18px;
+        left: 16px;
+        z-index: 10;
+        display: none;
+        font-size: 0.64rem;
+        color: var(--text-dim);
+        letter-spacing: 0.02em;
+      }
+      .app-meta button {
+        border: none;
+        background: none;
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        text-decoration: underline dotted;
+        text-underline-offset: 2px;
+      }
+      .app-meta button:hover {
+        color: var(--text);
+      }
+      .update-banner {
+        position: fixed;
+        left: 50%;
+        bottom: 14px;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: calc(100% - 32px);
+        padding: 7px 8px 7px 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        box-shadow: var(--shadow);
+        font-size: 0.74rem;
+        color: var(--text);
+        white-space: nowrap;
+        opacity: 0;
+        transform: translate(-50%, 12px);
+        pointer-events: none;
+        transition:
+          opacity 0.25s,
+          transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .update-banner.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+        pointer-events: auto;
+      }
+      .update-banner strong {
+        color: var(--text-bright);
+        font-weight: 500;
+      }
+      .update-banner .update-err {
+        color: var(--error);
+      }
+      .update-action {
+        border: none;
+        background: none;
+        padding: 0;
+        font: inherit;
+        font-weight: 500;
+        color: var(--accent);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .update-action:hover {
+        color: var(--accent-hover);
+      }
+      .update-action:disabled {
+        color: var(--text-dim);
+        cursor: default;
+      }
+      .update-close {
+        border: none;
+        background: none;
+        padding: 2px 4px;
+        font-size: 15px;
+        line-height: 1;
+        color: var(--text-dim);
+        cursor: pointer;
+      }
+      .update-close:hover {
+        color: var(--text);
+      }
     </style>
   </head>
   <body>
@@ -745,6 +851,28 @@
       <span class="theme-toggle-icon sun">&#9728;</span>
       <span class="theme-toggle-icon moon">&#9790;</span>
     </button>
+    <div class="app-meta" id="appMeta">
+      <span id="appVersion"></span> ·
+      <button type="button" id="updateToggle"></button>
+    </div>
+    <div
+      class="update-banner"
+      id="updateBanner"
+      role="status"
+      aria-live="polite"
+    >
+      <span id="updateMsg"></span>
+      <button type="button" class="update-action" id="updateAction"></button>
+      <button
+        type="button"
+        class="update-close"
+        id="updateClose"
+        title="Skip this version"
+        aria-label="Skip this version"
+      >
+        &times;
+      </button>
+    </div>
     <div class="card">
       <div class="card-body">
         <div class="header">
@@ -975,19 +1103,28 @@
       // and the region set differ. Region codes: WoW + FFLogs are verified;
       // For ESO/SWTOR I'm guessing the platform pattern (1=Americas, 2=EU). (TODO: test)
       // I omitted ESO's PTS since I have no clue what it is.
+      // All Warcraft Logs sites (retail, Classic, Fresh, SoD, Vanilla, Titan,
+      // Forever) share the same log format, parser bundle and region codes;
+      // only the subdomain differs. Uploading to the wrong one breaks rankings.
+      const WOW_SITE = {
+        logHint: "WoWCombatLog",
+        regions: [
+          { v: "1", t: "US" },
+          { v: "2", t: "EU" },
+          { v: "3", t: "KR" },
+          { v: "4", t: "TW" },
+          { v: "5", t: "CN" },
+        ],
+        defaultRegion: "2",
+      };
       const GAMES = {
-        warcraft: {
-          name: "WARCRAFT",
-          logHint: "WoWCombatLog",
-          regions: [
-            { v: "1", t: "US" },
-            { v: "2", t: "EU" },
-            { v: "3", t: "KR" },
-            { v: "4", t: "TW" },
-            { v: "5", t: "CN" },
-          ],
-          defaultRegion: "2",
-        },
+        warcraft: { ...WOW_SITE, name: "RETAIL" },
+        classic: { ...WOW_SITE, name: "CLASSIC" },
+        fresh: { ...WOW_SITE, name: "CLASSIC FRESH" },
+        sod: { ...WOW_SITE, name: "SEASON OF DISCOVERY" },
+        vanilla: { ...WOW_SITE, name: "VANILLA (ERA)" },
+        titan: { ...WOW_SITE, name: "TITAN REFORGED" },
+        forever: { ...WOW_SITE, name: "FOREVER" },
         ff: {
           name: "FF14",
           logHint: "FFXIV log",
@@ -1027,7 +1164,25 @@
           defaultRegion: "1",
         },
       };
-      const GAME_ORDER = ["warcraft", "ff", "eso", "swtor", "fellowship"];
+      // Picker layout: a plain id is a single entry; clicking a group swaps the
+      // menu's entries for its site ids (e.g. WARCRAFT > RETAIL / CLASSIC / ...).
+      const GAME_MENU = [
+        {
+          name: "WARCRAFT",
+          ids: ["warcraft", "classic", "fresh", "sod", "vanilla", "titan", "forever"],
+        },
+        "ff",
+        "eso",
+        "swtor",
+        "fellowship",
+      ];
+      function gameGroup(id) {
+        return GAME_MENU.find((e) => typeof e === "object" && e.ids.includes(id));
+      }
+      function gameLabel(id) {
+        const grp = gameGroup(id);
+        return grp ? `${grp.name} · ${GAMES[id].name}` : GAMES[id].name;
+      }
       const GAME_KEY = "wcl_game";
       let currentGame = localStorage.getItem(GAME_KEY);
       if (!GAMES[currentGame]) currentGame = "warcraft";
@@ -1266,26 +1421,71 @@
             : g.defaultRegion;
       }
 
+      function gameOption(id) {
+        const li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.dataset.game = id;
+        li.textContent = GAMES[id].name;
+        li.setAttribute("aria-selected", id === currentGame ? "true" : "false");
+        li.addEventListener("click", (e) => {
+          e.stopPropagation();
+          closeGameMenu();
+          if (id !== currentGame) applyGame(id);
+        });
+        return li;
+      }
+
+      // null = top-level game list; otherwise the GAME_MENU group being shown.
+      let menuGroup = null;
+
       function renderGameMenu() {
         gamePickerMenu.innerHTML = "";
-        for (const id of GAME_ORDER) {
+        if (menuGroup) {
+          const back = document.createElement("li");
+          back.className = "menu-back";
+          back.textContent = "\u2039 " + menuGroup.name;
+          back.addEventListener("click", (e) => {
+            e.stopPropagation();
+            menuGroup = null;
+            renderGameMenu();
+          });
+          gamePickerMenu.appendChild(back);
+          for (const id of menuGroup.ids) gamePickerMenu.appendChild(gameOption(id));
+          return;
+        }
+        for (const entry of GAME_MENU) {
+          if (typeof entry === "string") {
+            gamePickerMenu.appendChild(gameOption(entry));
+            continue;
+          }
           const li = document.createElement("li");
+          li.className = "has-sub";
           li.setAttribute("role", "option");
-          li.dataset.game = id;
-          li.textContent = GAMES[id].name;
           li.setAttribute(
             "aria-selected",
-            id === currentGame ? "true" : "false",
+            entry.ids.includes(currentGame) ? "true" : "false",
           );
-          li.addEventListener("click", () => {
-            closeGameMenu();
-            if (id !== currentGame) applyGame(id);
+          const label = document.createElement("span");
+          label.textContent = entry.name;
+          const caret = document.createElement("span");
+          caret.className = "sub-caret";
+          caret.textContent = "\u203A";
+          li.append(label, caret);
+          // Picking the group selects its first site (e.g. Retail) unless one
+          // of its sites is already active, then shows the group's sites.
+          li.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!entry.ids.includes(currentGame)) applyGame(entry.ids[0]);
+            menuGroup = entry;
+            renderGameMenu();
           });
           gamePickerMenu.appendChild(li);
         }
       }
 
       function openGameMenu() {
+        menuGroup = null;
+        renderGameMenu();
         gamePicker.classList.add("open");
         gamePickerBtn.setAttribute("aria-expanded", "true");
       }
@@ -1298,7 +1498,7 @@
         currentGame = GAMES[id] ? id : "warcraft";
         localStorage.setItem(GAME_KEY, currentGame);
         const g = GAMES[currentGame];
-        gamePickerLabel.textContent = g.name;
+        gamePickerLabel.textContent = gameLabel(currentGame);
         if (dropHint) dropHint.textContent = g.logHint;
         renderGameMenu();
         buildRegionOptions();
@@ -1831,6 +2031,122 @@
         if (isTauri) await tauriUpload();
         else webUpload();
       });
+      // ---- Updates (desktop app only) ------------------------------------------
+      // A small banner at the bottom when a newer GitHub release exists. Nothing
+      // is downloaded until the user clicks it. The x skips that version, and the
+      // "updates on/off" switch in the top-left turns the checks off entirely.
+      const UPDATE_CHECK_KEY = "combatlog_update_check"; // "off" disables
+      const UPDATE_SKIP_KEY = "combatlog_update_skip"; // version the user skipped
+      const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;
+      if (isTauri) initUpdates();
+
+      function initUpdates() {
+        const meta = document.getElementById("appMeta");
+        const toggle = document.getElementById("updateToggle");
+        const banner = document.getElementById("updateBanner");
+        const msg = document.getElementById("updateMsg");
+        const action = document.getElementById("updateAction");
+        const close = document.getElementById("updateClose");
+        let info = null;
+        let installing = false;
+        const enabled = () => localStorage.getItem(UPDATE_CHECK_KEY) !== "off";
+
+        invoke("app_version")
+          .then((v) => {
+            document.getElementById("appVersion").textContent = `v${v.app}`;
+          })
+          .catch(() => {});
+        const renderToggle = () => {
+          toggle.textContent = enabled() ? "updates on" : "updates off";
+          toggle.title = enabled()
+            ? "Checking GitHub for new releases. Click to turn off."
+            : "Update checks are off. Click to turn on.";
+        };
+        renderToggle();
+        meta.style.display = "block";
+
+        const esc = (t) =>
+          String(t).replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`);
+        const hide = () => banner.classList.remove("show");
+        const busy = () =>
+          liveRunning || document.getElementById("btn").disabled;
+
+        function show(text, actionText) {
+          msg.innerHTML = text;
+          action.textContent = actionText;
+          action.disabled = false;
+          close.style.display = "";
+          banner.classList.add("show");
+        }
+
+        async function check() {
+          if (!enabled() || installing) return;
+          let res;
+          try {
+            res = await invoke("check_update");
+          } catch (e) {
+            console.warn("update check failed:", e);
+            return;
+          }
+          if (!res || localStorage.getItem(UPDATE_SKIP_KEY) === res.latest) {
+            if (!res) hide();
+            return;
+          }
+          info = res;
+          show(
+            `combatlog <strong>v${esc(info.latest)}</strong> is available`,
+            info.canInstall ? "Update now" : "Download",
+          );
+        }
+
+        action.addEventListener("click", async () => {
+          if (!info || installing) return;
+          if (!info.canInstall) {
+            openUrl(info.notesUrl).catch(() => {});
+            return;
+          }
+          if (busy()) {
+            msg.innerHTML = `<span class="update-err">Finish the current upload first</span>`;
+            return;
+          }
+          installing = true;
+          action.disabled = true;
+          close.style.display = "none";
+          msg.textContent = `Updating to v${info.latest}`;
+          action.textContent = "Downloading…";
+          const unlisten = await listen("update:progress", (e) => {
+            action.textContent = `Downloading… ${e.payload.pct}%`;
+          });
+          try {
+            await invoke("install_update");
+            action.textContent = "Restarting…";
+          } catch (e) {
+            installing = false;
+            show(
+              `<span class="update-err">Update failed: ${esc(e)}</span>`,
+              "Open release page",
+            );
+            info = { ...info, canInstall: false };
+          } finally {
+            unlisten();
+          }
+        });
+
+        close.addEventListener("click", () => {
+          if (info) localStorage.setItem(UPDATE_SKIP_KEY, info.latest);
+          hide();
+        });
+
+        toggle.addEventListener("click", () => {
+          localStorage.setItem(UPDATE_CHECK_KEY, enabled() ? "off" : "on");
+          renderToggle();
+          if (enabled()) check();
+          else if (!installing) hide();
+        });
+
+        setTimeout(check, 3000);
+        setInterval(check, UPDATE_INTERVAL_MS);
+      }
     </script>
   </body>
 </html>

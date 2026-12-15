@@ -37,6 +37,12 @@ BATCH_SIZE = 100000
 # differ. The first entry is the default fallback.
 GAMES = {
     'warcraft': {'base_url': 'https://www.warcraftlogs.com', 'parser_slug': 'warcraft'},
+    'classic':  {'base_url': 'https://classic.warcraftlogs.com', 'parser_slug': 'warcraft'},
+    'fresh':    {'base_url': 'https://fresh.warcraftlogs.com', 'parser_slug': 'warcraft'},
+    'sod':      {'base_url': 'https://sod.warcraftlogs.com', 'parser_slug': 'warcraft'},
+    'vanilla':  {'base_url': 'https://vanilla.warcraftlogs.com', 'parser_slug': 'warcraft'},
+    'titan':    {'base_url': 'https://titan.warcraftlogs.com', 'parser_slug': 'warcraft'},
+    'forever':  {'base_url': 'https://forever.warcraftlogs.com', 'parser_slug': 'warcraft'},
     'ff':       {'base_url': 'https://www.fflogs.com',       'parser_slug': 'ff'},
     'eso':      {'base_url': 'https://www.esologs.com',      'parser_slug': 'eso'},
     'swtor':    {'base_url': 'https://www.swtorlogs.com',    'parser_slug': 'swtor'},

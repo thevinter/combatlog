@@ -22,6 +22,7 @@ regex = "1"
 anyhow = "1"
 rand = "0.8"
 zip = { version = "2", default-features = false, features = ["deflate"] }
+sha2 = "0.10"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_UI_WindowsAndMessaging"] }

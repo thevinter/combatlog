@@ -5,6 +5,7 @@ A privacy-conscious combat log uploader for all RPGLogs games. No telemetry, no 
 Supported websites:
 
 - [WarcraftLogs](https://www.warcraftlogs.com)
+  - Classic sites: [Classic](https://classic.warcraftlogs.com), [Classic Fresh](https://fresh.warcraftlogs.com), [Season of Discovery](https://sod.warcraftlogs.com), [Vanilla](https://vanilla.warcraftlogs.com), [Titan Reforged](https://titan.warcraftlogs.com), [WoW Forever](https://forever.warcraftlogs.com)
 - [FFLogs](https://www.fflogs.com/)
 - [ESOLogs](https://www.esologs.com/)
 - [SWTORLogs](https://www.swtorlogs.com/)
@@ -55,7 +56,7 @@ python3 wcl-upload.py WoWCombatLog-041225_203000.txt \
 | -------------- | ------------ | --------------------------------------------------------------------------------------------- |
 | `--email`      | _(required)_ | Account email                                                                                 |
 | `--password`   | _(required)_ | Account password                                                                              |
-| `--game`       | `warcraft`   | `warcraft`, `ff`, `eso`, `swtor`, or `fellowship`                                             |
+| `--game`       | `warcraft`   | `warcraft` (retail), `classic`, `fresh`, `sod`, `vanilla`, `titan`, `forever`, `ff`, `eso`, `swtor`, or `fellowship` |
 | `--region`     | `2`          | WoW: 1=US, 2=EU, 3=KR, 4=TW, 5=CN. Other games might use their own codes (usually 1=NA, 2=EU) |
 | `--visibility` | `2`          | 0=Public, 1=Private, 2=Unlisted                                                               |
 | `--guild-id`   | _none_       | Guild ID to associate the report with                                                         |

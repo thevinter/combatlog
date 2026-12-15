@@ -2,6 +2,7 @@
 
 mod live;
 mod parser;
+mod updater;
 mod wcl;
 
 use std::path::PathBuf;
@@ -299,6 +300,19 @@ fn strip_titlebar_icon(window: &tauri::WebviewWindow) {
     }
 }
 
+/// Looks for a newer GitHub release. `None` when up to date.
+#[tauri::command]
+async fn check_update() -> Result<Option<updater::UpdateInfo>, String> {
+    updater::check().await.map_err(|e| format!("{e:#}"))
+}
+
+/// Downloads and launches the update found by `check_update`; the app exits
+/// on success so the installer can replace it.
+#[tauri::command]
+async fn install_update(app: AppHandle) -> Result<(), String> {
+    updater::install(&app).await.map_err(|e| format!("{e:#}"))
+}
+
 #[tauri::command]
 fn set_titlebar_theme(window: tauri::WebviewWindow, dark: bool) {
     #[cfg(windows)]
@@ -336,7 +350,9 @@ fn main() {
             dir_info,
             start_live_log,
             stop_live_log,
-            set_titlebar_theme
+            set_titlebar_theme,
+            check_update,
+            install_update
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
